@@ -1,25 +1,11 @@
 "use client";
-import React, { useState } from "react";
-
-import {
-  useWallets,
-  getWalletAccountFeature,
-  UiWalletAccount,
-} from "@wallet-standard/react";
+import React from "react";
+import useWallet from "@/hooks/useWallet";
 
 const Page = () => {
-  const wallets = useWallets();
-  const [account, setAccount] = useState<UiWalletAccount | null>(null);
-  const [selectedWallet, setSelectedWallet] = useState(wallets[0]);
+  const { getWallets, connect, disconnect, account, signMessage } = useWallet();
 
-  async function connectWithWallet(wallet) {
-    const connect = getWalletAccountFeature(wallet, "standard:connect").connect;
-
-    const walletAccounts = await connect();
-
-    console.log(walletAccounts.accounts);
-    setAccount(walletAccounts.accounts[0]);
-  }
+  const wallets = getWallets();
 
   console.log(account);
 
@@ -31,8 +17,7 @@ const Page = () => {
             <button
               className="p-6 bg-blue-600 rounded-full mx-6 text-white"
               onClick={() => {
-                setSelectedWallet(wallet);
-                connectWithWallet(wallet);
+                connect(wallet);
               }}
             >
               Connect with {wallet.name}
@@ -43,21 +28,17 @@ const Page = () => {
       {account && (
         <button
           className="p-6 bg-black text-white"
-          onClick={async () => {
-            const signMessageFn = getWalletAccountFeature(
-              selectedWallet,
-              "solana:signMessage"
-            );
-            const { signMessage } = signMessageFn;
-            const message = new TextEncoder().encode("Hey");
-
-            console.log(signMessage);
-
-            const result = await signMessage({ account, message });
-            console.log("Signature:", result);
-          }}
+          onClick={() => signMessage("HI")}
         >
           Sign Message
+        </button>
+      )}
+      {account && (
+        <button
+          className="p-6 bg-black text-white"
+          onClick={() => disconnect()}
+        >
+          Disconnect
         </button>
       )}
     </div>
