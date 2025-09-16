@@ -24,6 +24,8 @@ const useWallet = () => {
     return wallets;
   }
 
+  console.log(account);
+
   async function disconnect() {
     const disconnect = getWalletAccountFeature(
       selectedWallet,
@@ -56,6 +58,37 @@ const useWallet = () => {
     const result = await signMessage({ account, message: messageEncoded });
     console.log("Signature:", result);
   }
+
+  async function signTransaction(tx: string) {
+    if (!account || !selectedWallet) return;
+    const signTransactionFeature = getWalletAccountFeature(
+      selectedWallet,
+      "solana:signTransaction"
+    );
+    const { signTransaction } = signTransactionFeature as {
+      version: number;
+      signTransaction: ({
+        account,
+        message,
+        chain,
+      }: {
+        account: UiWalletAccount;
+        message: Uint8Array<ArrayBuffer>;
+        chain: string;
+      }) => void;
+    };
+    const messageEncoded = new TextEncoder().encode(tx);
+    console.log(messageEncoded);
+
+    // const result = await signTransaction({
+    //   account,
+    //   message: messageEncoded,
+    //   chain: "solana:devnet",
+    // });
+
+    // console.log("Signature:", result);
+  }
+
   async function signAndSendTransaction(tx: string) {
     if (!account || !selectedWallet) return;
     const signAndSendTransactionFeature = getWalletAccountFeature(
@@ -83,7 +116,16 @@ const useWallet = () => {
     console.log("Signature:", result);
   }
 
-  return { getWallets, connect, disconnect, signMessage, account, publicKey };
+  return {
+    getWallets,
+    connect,
+    disconnect,
+    signMessage,
+    account,
+    publicKey,
+    signTransaction,
+    signAndSendTransaction,
+  };
 };
 
 export default useWallet;
